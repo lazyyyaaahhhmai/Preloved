@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Vacataires</title>
+  
+      <link rel="stylesheet" href="style.css">
+
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <h1>Gestion Vacataires</h1>
+        </div>
+        <div class="user-info" id="user-info">
+            <span id="user-role">Non connecté</span>
+        </div>
+    </header>
+
+    <!-- Menu Navigation -->
+    <nav class="menu">
+        <button class="menu-btn active" onclick="showSection('dashboard')">
+            <i class="fas fa-tachometer-alt"></i> Tableau de bord
+        </button>
+        <button class="menu-btn" onclick="showSection('vacataires')">
+            <i class="fas fa-users"></i> Vacataires
+        </button>
+        <button class="menu-btn" onclick="showSection('fiche-ped')">
+            <i class="fas fa-book"></i> Fiche Pédagogique
+        </button>
+        <button class="menu-btn" onclick="showSection('fiche-mens')">
+            <i class="fas fa-calendar"></i> Fiche Mensuelle
+        </button>
+        <button class="menu-btn" onclick="showSection('validation')">
+            <i class="fas fa-check-circle"></i> Validation
+        </button>
+    </nav>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-box">
+            <h2><i class="fas fa-university"></i> Connexion</h2>
+            <div class="form-group">
+                <label>Email :</label>
+                <input type="email" id="email" placeholder="admin@univ.fr" value="admin@univ.fr">
+            </div>
+            <div class="form-group">
+                <label>Mot de passe :</label>
+                <input type="password" id="password" placeholder="admin123" value="admin123">
+            </div>
+            <button class="btn-login" onclick="login()">Se connecter</button>
+            <div class="login-hint">
+                <p><strong>Test accounts:</strong></p>
+                <p>Admin: admin@univ.fr / admin123</p>
+                <p>Vacataire: vacataire@univ.fr / vacataire123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (hidden until login) -->
+    <div id="main-content" class="main-content">
+        
+        <!-- Section: Tableau de bord -->
+        <section id="dashboard" class="section active">
+            <div class="section-header">
+                <h2><i class="fas fa-tachometer-alt"></i> Tableau de bord</h2>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Vacataires</h3>
+                    <p id="stat-vacataires">0</p>
+                    <i class="fas fa-users stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <h3>Fiches Pédagogiques</h3>
+                    <p id="stat-pedagogiques">0</p>
+                    <i class="fas fa-file-alt stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <h3>Fiches Mensuelles</h3>
+                    <p id="stat-mensuelles">0</p>
+                    <i class="fas fa-calendar stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <h3>En attente</h3>
+                    <p id="stat-en-attente">0</p>
+                    <i class="fas fa-clock stat-icon"></i>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h3>Activité récente</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Action</th>
+                            <th>Utilisateur</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activity-table">
+                        <!-- Rempli par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section: Gestion des Vacataires -->
+        <section id="vacataires" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-users"></i> Gestion des Vacataires</h2>
+                <button class="btn-add" onclick="showVacataireForm()">
+                    <i class="fas fa-plus"></i> Ajouter un vacataire
+                </button>
+            </div>
+
+            <!-- Formulaire d'ajout (caché par défaut) -->
+            <div id="vacataire-form" class="form-container" style="display: none;">
+                <h3>Nouveau vacataire</h3>
+                <div class="form-row">
+                    <input type="text" id="nom" placeholder="Nom" class="form-input">
+                    <input type="text" id="prenom" placeholder="Prénom" class="form-input">
+                </div>
+                <div class="form-row">
+                    <input type="email" id="email-vac" placeholder="Email" class="form-input">
+                    <input type="text" id="telephone" placeholder="Téléphone" class="form-input">
+                </div>
+                <div class="form-row">
+                    <input type="text" id="grade" placeholder="Grade" class="form-input">
+                    <input type="text" id="specialite" placeholder="Spécialité" class="form-input">
+                </div>
+                <div class="form-row">
+                    <select id="statut" class="form-select">
+                        <option value="externe">Externe</option>
+                        <option value="interne">Interne</option>
+                    </select>
+                </div>
+                <div class="form-buttons">
+                    <button class="btn-save" onclick="addVacataire()">Enregistrer</button>
+                    <button class="btn-cancel" onclick="hideVacataireForm()">Annuler</button>
+                </div>
+            </div>
+
+            <!-- Liste des vacataires -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vacataires-table">
+                        <!-- Rempli par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section: Fiche Pédagogique -->
+        <section id="fiche-ped" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-book"></i> Fiche Pédagogique</h2>
+            </div>
+
+            <div class="form-container">
+                <div class="form-row">
+                    <select id="vacataire-select" class="form-select">
+                        <option value="">Sélectionner un vacataire</option>
+                    </select>
+                    <input type="text" id="annee-univ" placeholder="Année universitaire (ex: 2023-2024)" class="form-input">
+                    <select id="semestre" class="form-select">
+                        <option value="S1">Semestre 1</option>
+                        <option value="S2">Semestre 2</option>
+                    </select>
+                </div>
+
+                <h3>Modules enseignés</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Section/Groupe</th>
+                            <th>Type</th>
+                            <th>Heures/semaine</th>
+                            <th>Local</th>
+                            <th>Département</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lignes-pedagogiques">
+                        <!-- Lignes ajoutées dynamiquement -->
+                    </tbody>
+                </table>
+
+                <div class="form-buttons">
+                    <button class="btn-add" onclick="addLignePedagogique()">
+                        <i class="fas fa-plus"></i> Ajouter une ligne
+                    </button>
+                    <button class="btn-save" onclick="submitFichePedagogique()">
+                        <i class="fas fa-save"></i> Soumettre la fiche
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Fiche Mensuelle -->
+        <section id="fiche-mens" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-calendar"></i> Fiche Mensuelle</h2>
+            </div>
+
+            <div class="form-container">
+                <div class="form-row">
+                    <select id="vacataire-select-mens" class="form-select">
+                        <option value="">Sélectionner un vacataire</option>
+                    </select>
+                    <select id="mois" class="form-select">
+                        <option value="1">Janvier</option>
+                        <option value="2">Février</option>
+                        <option value="3">Mars</option>
+                        <option value="4">Avril</option>
+                        <option value="5">Mai</option>
+                        <option value="6">Juin</option>
+                        <option value="7">Juillet</option>
+                        <option value="8">Août</option>
+                        <option value="9">Septembre</option>
+                        <option value="10">Octobre</option>
+                        <option value="11">Novembre</option>
+                        <option value="12">Décembre</option>
+                    </select>
+                    <input type="number" id="annee" placeholder="Année" value="2024" class="form-input">
+                </div>
+
+                <div class="total-heures">
+                    <strong>Total des heures : </strong>
+                    <span id="total-heures">0</span>
+                </div>
+
+                <h3>Déclaration des heures</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Séance</th>
+                            <th>Nature</th>
+                            <th>Heures réalisées</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lignes-mensuelles">
+                        <!-- Lignes ajoutées dynamiquement -->
+                    </tbody>
+                </table>
+
+                <div class="form-buttons">
+                    <button class="btn-add" onclick="addLigneMensuelle()">
+                        <i class="fas fa-plus"></i> Ajouter une ligne (max 20)
+                    </button>
+                    <button class="btn-save" onclick="submitFicheMensuelle()">
+                        <i class="fas fa-save"></i> Soumettre la fiche
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Validation -->
+        <section id="validation" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-check-circle"></i> Validation des fiches</h2>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showValidationTab('en-attente')">En attente</button>
+                <button class="tab-btn" onclick="showValidationTab('validees')">Validées</button>
+                <button class="tab-btn" onclick="showValidationTab('rejetees')">Rejetées</button>
+            </div>
+
+            <div id="validation-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Vacataire</th>
+                            <th>Période</th>
+                            <th>Soumis le</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="validation-table">
+                        <!-- Rempli par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Message Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
